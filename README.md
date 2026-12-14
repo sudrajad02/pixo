@@ -77,3 +77,11 @@ TEST_DATABASE_URL="postgres://postgres:postgres@127.0.0.1:5432/pixo_test?sslmode
 cd frontend
 npx tsc --noEmit && npm run build
 ```
+
+---
+
+## License
+
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (<https://polyformproject.org/licenses/noncommercial/1.0.0>).
+
+Required Notice: Copyright 2026 sudrajad02
