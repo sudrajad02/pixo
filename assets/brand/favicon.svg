@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Pixo Favicon">
+  <defs>
+    <linearGradient id="fav-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B" />
+      <stop offset="60%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="fav-stem" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A5B4FC" />
+      <stop offset="50%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <linearGradient id="fav-cyan" x1="38" y1="10" x2="50" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#fav-bg)" />
+  <rect x="3" y="3" width="58" height="58" rx="14" stroke="#818CF8" stroke-opacity="0.42" stroke-width="2" />
+
+  <!-- Slightly bolder tiles for crisp legibility at 16x16 & 32x32 -->
+  <rect x="14" y="10.5" width="10.5" height="10.5" rx="2.5" fill="url(#fav-stem)" />
+  <rect x="14" y="22.5" width="10.5" height="10.5" rx="2.5" fill="url(#fav-stem)" />
+  <rect x="14" y="34.5" width="10.5" height="10.5" rx="2.5" fill="url(#fav-stem)" />
+  <rect x="14" y="46.5" width="10.5" height="10.5" rx="2.5" fill="url(#fav-stem)" />
+
+  <rect x="26.5" y="10.5" width="10.5" height="10.5" rx="2.5" fill="url(#fav-stem)" />
+  <rect x="39" y="10.5" width="10.5" height="10.5" rx="2.5" fill="url(#fav-cyan)" />
+
+  <rect x="39" y="22.5" width="10.5" height="10.5" rx="2.5" fill="url(#fav-stem)" />
+  <circle cx="31.75" cy="27.75" r="4" fill="#34D399" />
+
+  <rect x="26.5" y="34.5" width="10.5" height="10.5" rx="2.5" fill="url(#fav-stem)" />
+  <rect x="39" y="34.5" width="10.5" height="10.5" rx="2.5" fill="url(#fav-stem)" />
+
+  <rect x="41" y="48.5" width="7" height="7" rx="2" fill="#22D3EE" fill-opacity="0.65" />
+</svg>

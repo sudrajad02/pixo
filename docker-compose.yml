@@ -1,0 +1,23 @@
+services:
+  pixo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api/v1
+        VITE_WS_URL: /ws
+        VITE_LIVEKIT_URL: ${VITE_LIVEKIT_URL:-}
+    container_name: pixo
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    env_file:
+      - .env
+    environment:
+      BACKEND_PORT: "8080"
+      STATIC_DIR: "/app/web"
+      UPLOAD_DIR: "/app/uploads"
+    volumes:
+      - ./uploads:/app/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

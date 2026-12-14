@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none" role="img" aria-label="Pixo — 2D Spatial Virtual Office">
+  <defs>
+    <linearGradient id="og-bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#020617" />
+      <stop offset="52%" stop-color="#0B1120" />
+      <stop offset="100%" stop-color="#1E1B4B" />
+    </linearGradient>
+    <radialGradient id="og-glow-1" cx="76%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.34" />
+      <stop offset="60%" stop-color="#22D3EE" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#020617" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="og-glow-2" cx="22%" cy="32%" r="36%">
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#020617" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="og-card-border" x1="720" y1="90" x2="1130" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.3" />
+    </linearGradient>
+    <linearGradient id="og-logo-bg" x1="0" y1="0" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B" />
+      <stop offset="55%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="og-stem" x1="20" y1="16" x2="72" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="55%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <linearGradient id="og-cyan" x1="56" y1="16" x2="72" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+    <linearGradient id="og-emerald" x1="40" y1="34" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <pattern id="spatial-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#6366F1" stroke-opacity="0.09" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- Base Canvas -->
+  <rect width="1200" height="630" fill="url(#og-bg)" />
+  <rect width="1200" height="630" fill="url(#spatial-grid)" />
+  <rect width="1200" height="630" fill="url(#og-glow-1)" />
+  <rect width="1200" height="630" fill="url(#og-glow-2)" />
+
+  <!-- Subtle outer frame -->
+  <rect x="20" y="20" width="1160" height="590" rx="24" stroke="#334155" stroke-opacity="0.45" stroke-width="1.5" />
+
+  <!-- LEFT COLUMN: Brand Mark + Wordmark + Copy -->
+  <g transform="translate(86, 134)">
+    <!-- Scaled Pixo Mark (92x92) -->
+    <g transform="scale(1.45)">
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#og-logo-bg)" />
+      <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" stroke="url(#og-card-border)" stroke-width="1.5" />
+      <rect x="16.6" y="11.2" width="9.2" height="9.2" rx="2.4" fill="url(#og-stem)" />
+      <rect x="16.6" y="22.0" width="9.2" height="9.2" rx="2.4" fill="url(#og-stem)" />
+      <rect x="16.6" y="32.8" width="9.2" height="9.2" rx="2.4" fill="url(#og-stem)" />
+      <rect x="16.6" y="43.6" width="9.2" height="9.2" rx="2.4" fill="url(#og-stem)" />
+      <rect x="27.4" y="11.2" width="9.2" height="9.2" rx="2.4" fill="url(#og-stem)" />
+      <rect x="38.2" y="11.2" width="9.2" height="9.2" rx="2.4" fill="url(#og-cyan)" />
+      <rect x="38.2" y="22.0" width="9.2" height="9.2" rx="2.4" fill="url(#og-stem)" />
+      <circle cx="32.0" cy="26.6" r="5" fill="#34D399" fill-opacity="0.2" />
+      <circle cx="32.0" cy="26.6" r="3.1" fill="url(#og-emerald)" />
+      <rect x="27.4" y="32.8" width="9.2" height="9.2" rx="2.4" fill="url(#og-stem)" />
+      <rect x="38.2" y="32.8" width="9.2" height="9.2" rx="2.4" fill="url(#og-stem)" fill-opacity="0.88" />
+      <rect x="39.8" y="45.2" width="6" height="6" rx="1.6" fill="#22D3EE" fill-opacity="0.5" />
+    </g>
+
+    <!-- Custom Vector Wordmark "Pixo" scaled 1.65x next to mark -->
+    <g transform="translate(116, 22) scale(1.65)">
+      <path fill="#F8FAFC" fill-rule="evenodd" d="M0 2.2C0 0.98 0.98 0 2.2 0H13.8C20.4 0 24.8 3.85 24.8 9.8C24.8 15.75 20.4 19.6 13.8 19.6H5.5V27.6C5.5 28.7 4.6 29.6 3.5 29.6H2C0.9 29.6 0 28.7 0 27.6V2.2ZM5.5 4.8V14.8H13.3C16.95 14.8 19.2 12.9 19.2 9.8C19.2 6.7 16.95 4.8 13.3 4.8H5.5Z" />
+      <rect x="31.2" y="-0.6" width="5.8" height="5.8" rx="1.6" fill="#22D3EE" />
+      <rect x="31.4" y="8.6" width="5.4" height="21" rx="1.8" fill="#F8FAFC" />
+      <line x1="46.2" y1="11.1" x2="63.6" y2="27.1" stroke="#F8FAFC" stroke-width="5.2" stroke-linecap="round" />
+      <line x1="63.6" y1="11.1" x2="46.2" y2="27.1" stroke="#F8FAFC" stroke-width="5.2" stroke-linecap="round" />
+      <circle cx="83.5" cy="19.1" r="8.2" stroke="#F8FAFC" stroke-width="5.2" />
+    </g>
+  </g>
+
+  <!-- Headline & Subtitle -->
+  <text x="88" y="298" fill="#F8FAFC" font-family="Noto Sans, Adwaita Sans, Liberation Sans, sans-serif" font-size="42" font-weight="700" letter-spacing="-0.8">
+    2D Spatial Virtual Office
+  </text>
+  <text x="88" y="346" fill="#94A3B8" font-family="Noto Sans, Adwaita Sans, Liberation Sans, sans-serif" font-size="22" font-weight="400">
+    Walk up, talk naturally, and collaborate in real time
+  </text>
+  <text x="88" y="378" fill="#94A3B8" font-family="Noto Sans, Adwaita Sans, Liberation Sans, sans-serif" font-size="22" font-weight="400">
+    inside customizable 2D pixel workspaces.
+  </text>
+
+  <!-- Feature Pills -->
+  <g transform="translate(88, 442)">
+    <!-- Pill 1 -->
+    <rect x="0" y="0" width="176" height="42" rx="21" fill="#0F172A" stroke="#1E293B" stroke-width="1.5" />
+    <circle cx="22" cy="21" r="5" fill="#34D399" />
+    <text x="37" y="26" fill="#E2E8F0" font-family="Noto Sans, Adwaita Sans, sans-serif" font-size="15" font-weight="600">Proximity A/V</text>
+
+    <!-- Pill 2 -->
+    <rect x="190" y="0" width="166" height="42" rx="21" fill="#0F172A" stroke="#1E293B" stroke-width="1.5" />
+    <circle cx="212" cy="21" r="5" fill="#818CF8" />
+    <text x="227" y="26" fill="#E2E8F0" font-family="Noto Sans, Adwaita Sans, sans-serif" font-size="15" font-weight="600">Private Zones</text>
+
+    <!-- Pill 3 -->
+    <rect x="370" y="0" width="178" height="42" rx="21" fill="#0F172A" stroke="#1E293B" stroke-width="1.5" />
+    <circle cx="392" cy="21" r="5" fill="#22D3EE" />
+    <text x="407" y="26" fill="#E2E8F0" font-family="Noto Sans, Adwaita Sans, sans-serif" font-size="15" font-weight="600">Whiteboards</text>
+  </g>
+
+  <!-- RIGHT COLUMN: Stylized 2D Spatial Office Blueprint Card -->
+  <g transform="translate(702, 86)">
+    <rect x="0" y="0" width="424" height="458" rx="22" fill="#0B1120" fill-opacity="0.92" stroke="url(#og-card-border)" stroke-width="1.5" />
+
+    <!-- Top mini window header -->
+    <circle cx="26" cy="26" r="5" fill="#334155" />
+    <circle cx="44" cy="26" r="5" fill="#334155" />
+    <circle cx="62" cy="26" r="5" fill="#334155" />
+    <rect x="314" y="16" width="88" height="22" rx="11" fill="#064E3B" fill-opacity="0.55" stroke="#10B981" stroke-opacity="0.4" />
+    <circle cx="329" cy="27" r="3.5" fill="#34D399" />
+    <text x="340" y="31" fill="#A7F3D0" font-family="Noto Sans, Adwaita Sans, sans-serif" font-size="11" font-weight="600">6 online</text>
+    <line x1="0" y1="50" x2="424" y2="50" stroke="#1E293B" stroke-width="1" />
+
+    <!-- Floorplan Grid Container -->
+    <g transform="translate(24, 72)">
+      <!-- Private Zone 1 (Top Left - Meeting Room) -->
+      <rect x="0" y="0" width="176" height="156" rx="12" fill="#1E1B4B" fill-opacity="0.48" stroke="#6366F1" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="6 4" />
+      <text x="14" y="24" fill="#A5B4FC" font-family="Noto Sans, Adwaita Sans, sans-serif" font-size="11" font-weight="600">MEETING ZONE</text>
+      <!-- Pixel table -->
+      <rect x="44" y="64" width="88" height="44" rx="6" fill="#1E293B" stroke="#475569" stroke-width="1.5" />
+      <!-- Proximity ring around two talking avatars -->
+      <circle cx="88" cy="86" r="52" fill="#6366F1" fill-opacity="0.1" stroke="#818CF8" stroke-opacity="0.32" stroke-width="1.5" />
+      <!-- Avatar 1 -->
+      <rect x="52" y="42" width="18" height="18" rx="5" fill="#818CF8" />
+      <circle cx="70" cy="44" r="4" fill="#34D399" stroke="#0B1120" stroke-width="1.5" />
+      <!-- Avatar 2 -->
+      <rect x="106" y="114" width="18" height="18" rx="5" fill="#22D3EE" />
+      <circle cx="124" cy="116" r="4" fill="#34D399" stroke="#0B1120" stroke-width="1.5" />
+
+      <!-- Open Office Zone (Top Right - Desks) -->
+      <rect x="196" y="0" width="180" height="156" rx="12" fill="#0F172A" stroke="#1E293B" stroke-width="1.5" />
+      <text x="210" y="24" fill="#64748B" font-family="Noto Sans, Adwaita Sans, sans-serif" font-size="11" font-weight="600">OPEN STUDIO</text>
+      <!-- Pixel Desks -->
+      <rect x="218" y="48" width="52" height="24" rx="4" fill="#1E293B" stroke="#334155" />
+      <rect x="298" y="48" width="52" height="24" rx="4" fill="#1E293B" stroke="#334155" />
+      <rect x="218" y="102" width="52" height="24" rx="4" fill="#1E293B" stroke="#334155" />
+      <rect x="298" y="102" width="52" height="24" rx="4" fill="#1E293B" stroke="#334155" />
+      <!-- Avatar at desk -->
+      <rect x="235" y="78" width="16" height="16" rx="4.5" fill="#34D399" />
+
+      <!-- Bottom Interactive Lounge & Whiteboard Zone -->
+      <rect x="0" y="176" width="376" height="142" rx="12" fill="#0F172A" stroke="#22D3EE" stroke-opacity="0.3" stroke-width="1.5" />
+      <text x="14" y="200" fill="#67E8F9" font-family="Noto Sans, Adwaita Sans, sans-serif" font-size="11" font-weight="600">COLLAB LOUNGE • WHITEBOARD</text>
+
+      <!-- Mini Whiteboard tile -->
+      <rect x="24" y="220" width="108" height="72" rx="8" fill="#1E293B" stroke="#22D3EE" stroke-opacity="0.45" />
+      <path d="M 40 264 L 62 242 L 82 258 L 112 234" stroke="#22D3EE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="112" cy="234" r="3.5" fill="#34D399" />
+
+      <!-- Proximity cluster in lounge -->
+      <circle cx="256" cy="256" r="46" fill="#22D3EE" fill-opacity="0.08" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4" />
+      <line x1="234" y1="248" x2="278" y2="262" stroke="#34D399" stroke-opacity="0.55" stroke-width="1.5" />
+      <rect x="224" y="238" width="18" height="18" rx="5" fill="#6366F1" />
+      <rect x="270" y="252" width="18" height="18" rx="5" fill="#A5B4FC" />
+      <circle cx="288" cy="254" r="4" fill="#34D399" stroke="#0B1120" stroke-width="1.5" />
+    </g>
+
+    <!-- Mini floating HUD pill inside card -->
+    <g transform="translate(116, 408)">
+      <rect x="0" y="0" width="192" height="32" rx="16" fill="#020617" stroke="#1E293B" stroke-width="1.5" />
+      <circle cx="24" cy="16" r="6" fill="#34D399" fill-opacity="0.25" />
+      <circle cx="24" cy="16" r="3" fill="#34D399" />
+      <rect x="44" y="10" width="12" height="12" rx="3" fill="#6366F1" />
+      <rect x="66" y="10" width="12" height="12" rx="3" fill="#22D3EE" fill-opacity="0.8" />
+      <rect x="88" y="10" width="12" height="12" rx="3" fill="#334155" />
+      <rect x="110" y="10" width="12" height="12" rx="3" fill="#334155" />
+      <rect x="132" y="10" width="12" height="12" rx="3" fill="#334155" />
+      <rect x="156" y="10" width="20" height="12" rx="6" fill="#EF4444" fill-opacity="0.8" />
+    </g>
+  </g>
+</svg>

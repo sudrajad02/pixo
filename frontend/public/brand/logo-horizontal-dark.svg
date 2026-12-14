@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 188 64" fill="none" role="img" aria-label="Pixo">
+  <defs>
+    <linearGradient id="hd-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B" />
+      <stop offset="55%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="hd-border" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.45" />
+    </linearGradient>
+    <linearGradient id="hd-stem" x1="16" y1="12" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="55%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <linearGradient id="hd-cyan" x1="38" y1="12" x2="48" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+    <linearGradient id="hd-emerald" x1="27" y1="23" x2="37" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+  </defs>
+
+  <!-- Pixo Icon Mark -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#hd-bg)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" stroke="url(#hd-border)" stroke-width="1.5" />
+  <rect x="16.6" y="11.2" width="9.2" height="9.2" rx="2.4" fill="url(#hd-stem)" />
+  <rect x="16.6" y="22.0" width="9.2" height="9.2" rx="2.4" fill="url(#hd-stem)" />
+  <rect x="16.6" y="32.8" width="9.2" height="9.2" rx="2.4" fill="url(#hd-stem)" />
+  <rect x="16.6" y="43.6" width="9.2" height="9.2" rx="2.4" fill="url(#hd-stem)" />
+  <rect x="27.4" y="11.2" width="9.2" height="9.2" rx="2.4" fill="url(#hd-stem)" />
+  <rect x="38.2" y="11.2" width="9.2" height="9.2" rx="2.4" fill="url(#hd-cyan)" />
+  <rect x="38.2" y="22.0" width="9.2" height="9.2" rx="2.4" fill="url(#hd-stem)" />
+  <circle cx="32.0" cy="26.6" r="5" fill="#34D399" fill-opacity="0.18" />
+  <circle cx="32.0" cy="26.6" r="3.1" fill="url(#hd-emerald)" />
+  <rect x="27.4" y="32.8" width="9.2" height="9.2" rx="2.4" fill="url(#hd-stem)" />
+  <rect x="38.2" y="32.8" width="9.2" height="9.2" rx="2.4" fill="url(#hd-stem)" fill-opacity="0.88" />
+  <rect x="39.8" y="45.2" width="6" height="6" rx="1.6" fill="#22D3EE" fill-opacity="0.48" />
+
+  <!-- Custom Geometric Wordmark: Pixo (Light text for Dark UI) -->
+  <g>
+    <!-- P -->
+    <path fill="#F8FAFC" fill-rule="evenodd" d="M78 19.2C78 17.98 78.98 17 80.2 17H91.8C98.4 17 102.8 20.85 102.8 26.8C102.8 32.75 98.4 36.6 91.8 36.6H83.5V44.6C83.5 45.7 82.6 46.6 81.5 46.6H80C78.9 46.6 78 45.7 78 44.6V19.2ZM83.5 21.8V31.8H91.3C94.95 31.8 97.2 29.9 97.2 26.8C97.2 23.7 94.95 21.8 91.3 21.8H83.5Z" />
+    <!-- i (pixel cyan dot + stem) -->
+    <rect x="109.2" y="16.4" width="5.8" height="5.8" rx="1.6" fill="#22D3EE" />
+    <rect x="109.4" y="25.6" width="5.4" height="21" rx="1.8" fill="#F8FAFC" />
+    <!-- x -->
+    <line x1="124.2" y1="28.1" x2="141.6" y2="44.1" stroke="#F8FAFC" stroke-width="5.2" stroke-linecap="round" />
+    <line x1="141.6" y1="28.1" x2="124.2" y2="44.1" stroke="#F8FAFC" stroke-width="5.2" stroke-linecap="round" />
+    <!-- o -->
+    <circle cx="161.5" cy="36.1" r="8.2" stroke="#F8FAFC" stroke-width="5.2" />
+  </g>
+</svg>

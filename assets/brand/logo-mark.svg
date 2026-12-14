@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Pixo Logo">
+  <defs>
+    <linearGradient id="pixo-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B" />
+      <stop offset="55%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="pixo-border" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.45" />
+    </linearGradient>
+    <linearGradient id="pixo-stem" x1="16" y1="12" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="55%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <linearGradient id="pixo-cyan" x1="38" y1="12" x2="48" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+    <linearGradient id="pixo-emerald" x1="27" y1="23" x2="37" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <radialGradient id="pixo-glow" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded container tile -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#pixo-bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#pixo-glow)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" stroke="url(#pixo-border)" stroke-width="1.5" />
+
+  <!-- Pixel-Geometric "P" formed by crisp spatial tiles (centered at 32, 32) -->
+  <!-- Column 1 (Stem): Rows 1, 2, 3, 4 -->
+  <rect x="16.6" y="11.2" width="9.2" height="9.2" rx="2.4" fill="url(#pixo-stem)" />
+  <rect x="16.6" y="22.0" width="9.2" height="9.2" rx="2.4" fill="url(#pixo-stem)" />
+  <rect x="16.6" y="32.8" width="9.2" height="9.2" rx="2.4" fill="url(#pixo-stem)" />
+  <rect x="16.6" y="43.6" width="9.2" height="9.2" rx="2.4" fill="url(#pixo-stem)" />
+
+  <!-- Row 1 (Top bar): Col 2 + Col 3 (Cyan active beacon tile) -->
+  <rect x="27.4" y="11.2" width="9.2" height="9.2" rx="2.4" fill="url(#pixo-stem)" />
+  <rect x="38.2" y="11.2" width="9.2" height="9.2" rx="2.4" fill="url(#pixo-cyan)" />
+
+  <!-- Row 2 (Right side of loop + live Emerald presence avatar inside the room) -->
+  <rect x="38.2" y="22.0" width="9.2" height="9.2" rx="2.4" fill="url(#pixo-stem)" />
+  <!-- Presence ring + live avatar dot in the P's spatial room -->
+  <circle cx="32.0" cy="26.6" r="5" fill="#34D399" fill-opacity="0.18" />
+  <circle cx="32.0" cy="26.6" r="3.1" fill="url(#pixo-emerald)" />
+
+  <!-- Row 3 (Bottom bar of loop): Col 2 + Col 3 -->
+  <rect x="27.4" y="32.8" width="9.2" height="9.2" rx="2.4" fill="url(#pixo-stem)" />
+  <rect x="38.2" y="32.8" width="9.2" height="9.2" rx="2.4" fill="url(#pixo-stem)" fill-opacity="0.88" />
+
+  <!-- Spatial detached pixel accent (bottom-right) evoking modular 2D tiles -->
+  <rect x="39.8" y="45.2" width="6" height="6" rx="1.6" fill="#22D3EE" fill-opacity="0.48" />
+</svg>

@@ -1,0 +1,74 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Local Uploads & Storage
+uploads/*
+!uploads/.gitkeep
+
+# Backend (Go)
+backend/bin/
+backend/tmp/
+backend/server
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.out
+coverage.html
+
+# Database (SQLite local/test files)
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+
+# Frontend (Node / Vite / TypeScript)
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+*.tsbuildinfo
+.eslintcache
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python (assets/generate_assets.py)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Docker local overrides
+docker-compose.override.yml
+
+# Logs & Temporary Files
+*.log
+*.pid
+*.seed
+*.pid.lock
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# Editors & IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# OS Files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
