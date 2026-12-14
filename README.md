@@ -82,6 +82,6 @@ npx tsc --noEmit && npm run build
 
 ## License
 
-This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (<https://polyformproject.org/licenses/noncommercial/1.0.0>).
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md) (<https://polyformproject.org/licenses/noncommercial/1.0.0>).
 
 Required Notice: Copyright 2026 sudrajad02
