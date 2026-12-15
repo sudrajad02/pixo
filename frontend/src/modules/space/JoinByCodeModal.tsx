@@ -33,7 +33,9 @@ export function JoinByCodeModal({ open, onOpenChange, onJoined }: JoinByCodeModa
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    mutation.mutate(code.trim().toUpperCase())
+    const trimmed = code.trim().toUpperCase()
+    if (!trimmed) return
+    mutation.mutate(trimmed)
   }
 
   return (

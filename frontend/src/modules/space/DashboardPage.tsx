@@ -20,7 +20,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Input } from '@/components/ui/input'
 import { ParticipantAvatar } from '@/components/ui/participant-avatar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { cn, resolveAssetUrl } from '@/lib/utils'
+import { cn, copyTextToClipboard, resolveAssetUrl } from '@/lib/utils'
 import { ProfileModal } from '@/modules/auth/ProfileModal'
 import { authApi } from '@/modules/auth/authApi'
 import { useAuthStore } from '@/modules/auth/authStore'
@@ -82,10 +82,9 @@ export function DashboardPage() {
     }
   }
 
-  function copyInviteLink(sp: SpaceDTO) {
-    const url = `${window.location.origin}/space/${sp.slug}`
-    void navigator.clipboard.writeText(url)
-    toast.success(`Invite link copied! Code: ${sp.invite_code}`)
+  function copyInviteCode(sp: SpaceDTO) {
+    void copyTextToClipboard(sp.invite_code)
+    toast.success(`Invite code copied: ${sp.invite_code}`)
   }
 
   return (
@@ -273,8 +272,8 @@ export function DashboardPage() {
                       <span className="truncate text-xs font-medium text-slate-200">{mapDisplayName}</span>
                       <button
                         type="button"
-                        onClick={() => copyInviteLink(sp)}
-                        title="Copy invite code & link"
+                        onClick={() => copyInviteCode(sp)}
+                        title="Copy invite code"
                         className="shrink-0 rounded-md border border-white/[0.1] bg-[#0a0b10]/85 px-2 py-0.5 font-mono text-[11px] text-cyan-300 backdrop-blur-md transition hover:border-cyan-400/50 cursor-pointer"
                       >
                         {sp.invite_code}
@@ -299,13 +298,13 @@ export function DashboardPage() {
                           variant="outline"
                           size="icon"
                           className="h-8 w-8"
-                          onClick={() => copyInviteLink(sp)}
-                          aria-label={`Copy invite link for ${sp.name}`}
+                          onClick={() => copyInviteCode(sp)}
+                          aria-label={`Copy invite code for ${sp.name}`}
                         >
                           <Copy className="h-3.5 w-3.5" />
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>Copy invite link</TooltipContent>
+                      <TooltipContent>Copy invite code</TooltipContent>
                     </Tooltip>
                     {sp.is_owner ? (
                       <Tooltip>

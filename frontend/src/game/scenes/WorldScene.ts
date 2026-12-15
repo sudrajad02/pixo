@@ -39,6 +39,7 @@ export class WorldScene extends Phaser.Scene {
   private zoomSteps = [1, 1.5, 2, 2.5]
   private currentZoomIdx = 2
   private applyCameraBoundsFn: ((zoom: number) => void) | null = null
+  private resizeHandler: (() => void) | null = null
   private currentZoneId = ''
   private nearbyObject: MapObjectDTO | null = null
   private lastEmitTime = 0
@@ -137,11 +138,12 @@ export class WorldScene extends Phaser.Scene {
     applyCameraBounds(this.zoomSteps[this.currentZoomIdx])
     cam.startFollow(this.localPlayer.display.container, true, 0.14, 0.14)
 
-    this.scale.on('resize', () => {
-      if (this.scene.isActive()) {
+    this.resizeHandler = () => {
+      if (this.scene?.isActive()) {
         applyCameraBounds(this.zoomSteps[this.currentZoomIdx])
       }
-    })
+    }
+    this.scale.on('resize', this.resizeHandler)
 
     this.input.on('wheel', (_pointer: Phaser.Input.Pointer, _gos: unknown[], _dx: number, dy: number) => {
       if (dy > 0 && this.currentZoomIdx > 0) {
@@ -251,7 +253,14 @@ export class WorldScene extends Phaser.Scene {
         const launchCfg = this.registry.get('launchConfig') as GameLaunchConfig
         for (const u of updates) {
           if (u.userUuid === launchCfg.selfUser.uuid) continue
-          const rp = this.remotePlayers.get(u.userUuid)
+          let rp = this.remotePlayers.get(u.userUuid)
+          if (!rp) {
+            const p = useWorldStore.getState().participants[u.userUuid]
+            if (p) {
+              this.upsertRemote({ ...p, x: u.x, y: u.y, dir: u.dir })
+              rp = this.remotePlayers.get(u.userUuid)
+            }
+          }
           if (rp) {
             rp.setTarget(u.x, u.y, u.dir, u.moving)
           }
@@ -264,6 +273,26 @@ export class WorldScene extends Phaser.Scene {
           return
         }
         this.remotePlayers.get(userUuid)?.display.setStatus(status, micOn)
+      }),
+      eventBus.on('player:profile', ({ userUuid, name, avatarKey, status }) => {
+        const launchCfg = this.registry.get('launchConfig') as GameLaunchConfig
+        if (userUuid === launchCfg.selfUser.uuid) {
+          launchCfg.selfUser.name = name
+          launchCfg.selfUser.avatarKey = avatarKey
+          if (status) launchCfg.selfUser.status = status
+          this.localPlayer?.display.setProfile(name, avatarKey)
+          if (status) {
+            this.localPlayer?.display.setStatus(status)
+          }
+          return
+        }
+        const rp = this.remotePlayers.get(userUuid)
+        if (rp) {
+          rp.display.setProfile(name, avatarKey)
+          if (status) {
+            rp.display.setStatus(status)
+          }
+        }
       }),
       eventBus.on('emote:show', ({ userUuid, emoteId }) => {
         const launchCfg = this.registry.get('launchConfig') as GameLaunchConfig
@@ -318,6 +347,9 @@ export class WorldScene extends Phaser.Scene {
         this.editorCursor?.setVisible(enabled)
       }),
       eventBus.on('local:avatar_changed', ({ avatarKey, name }) => {
+        const launchCfg = this.registry.get('launchConfig') as GameLaunchConfig
+        launchCfg.selfUser.name = name
+        launchCfg.selfUser.avatarKey = avatarKey
         this.localPlayer?.display.setProfile(name, avatarKey)
       }),
       eventBus.on('object:interact', ({ object }) => {
@@ -343,10 +375,18 @@ export class WorldScene extends Phaser.Scene {
       }),
     )
 
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      for (const unsub of this.unsubs) unsub()
-      this.unsubs = []
-    })
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup())
+    this.events.once(Phaser.Scenes.Events.DESTROY, () => this.cleanup())
+  }
+
+  public cleanup(): void {
+    for (const unsub of this.unsubs) unsub()
+    this.unsubs = []
+    if (this.resizeHandler && this.scale) {
+      this.scale.off('resize', this.resizeHandler)
+    }
+    this.resizeHandler = null
+    this.applyCameraBoundsFn = null
   }
 
   private applySnapshot(snap: NonNullable<WorldScene['pendingSnapshot']>): void {

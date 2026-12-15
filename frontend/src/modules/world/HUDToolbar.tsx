@@ -20,6 +20,7 @@ import { PixoLogo } from '@/components/brand/PixoLogo'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { copyTextToClipboard } from '@/lib/utils'
 import { useAuthStore } from '@/modules/auth/authStore'
 import { useWorldStore } from '@/modules/world/worldStore'
 
@@ -34,7 +35,6 @@ export const EMOTES = [
 
 interface HUDToolbarProps {
   spaceName: string
-  spaceSlug: string
   inviteCode: string
   isOwner: boolean
   onToggleMedia: (next: { micEnabled?: boolean; camEnabled?: boolean; screenSharing?: boolean }) => void
@@ -69,7 +69,6 @@ function HUDTooltip({
 
 export function HUDToolbar({
   spaceName,
-  spaceSlug,
   inviteCode,
   isOwner,
   onToggleMedia,
@@ -102,8 +101,8 @@ export function HUDToolbar({
   const inActiveCall = micEnabled || camEnabled || screenSharing
 
   function copyInvite() {
-    void navigator.clipboard.writeText(`${window.location.origin}/space/${spaceSlug}`)
-    toast.success(`Invite copied! Code: ${inviteCode}`)
+    void copyTextToClipboard(inviteCode)
+    toast.success(`Invite code copied: ${inviteCode}`)
   }
 
   return (
@@ -128,13 +127,13 @@ export function HUDToolbar({
           />
         </HUDTooltip>
         <span className="max-w-36 truncate text-xs font-semibold text-slate-100">{spaceName}</span>
-        <HUDTooltip label={`Copy invite link (${inviteCode})`}>
+        <HUDTooltip label={`Copy invite code (${inviteCode})`}>
           <Button
             size="icon"
             variant="ghost"
             className="h-7 w-7 text-slate-400 hover:text-slate-100"
             onClick={copyInvite}
-            aria-label="Copy invite link"
+            aria-label="Copy invite code"
           >
             <Copy className="h-3.5 w-3.5" />
           </Button>

@@ -71,6 +71,27 @@ func (h *Hub) BroadcastMapObjects(spaceID uint64, version int, objects []mapdata
 	}
 }
 
+func (h *Hub) BroadcastUserProfile(userUUID, name, avatarKey, avatarURL, status, statusText string) {
+	h.mu.RLock()
+	rooms := make([]*Room, 0, len(h.rooms))
+	for _, r := range h.rooms {
+		rooms = append(rooms, r)
+	}
+	h.mu.RUnlock()
+
+	upd := PlayerProfileUpdatePayload{
+		UserUUID:   userUUID,
+		Name:       name,
+		AvatarKey:  avatarKey,
+		AvatarURL:  avatarURL,
+		Status:     status,
+		StatusText: statusText,
+	}
+	for _, r := range rooms {
+		r.broadcastUserProfile(upd)
+	}
+}
+
 func (h *Hub) CloseRoom(spaceID uint64) {
 	h.mu.Lock()
 	r, ok := h.rooms[spaceID]

@@ -56,6 +56,14 @@ export interface WorldEvents {
     micOn: boolean
     camOn: boolean
   }
+  'player:profile': {
+    userUuid: string
+    name: string
+    avatarKey: string
+    avatarUrl: string
+    status: string
+    statusText: string
+  }
   'emote:show': { userUuid: string; emoteId: string }
   'objects:updated': { objects: MapObjectDTO[] }
   'camera:locate_user': { userUuid: string }
@@ -92,8 +100,12 @@ class TypedEventBus {
   emit<K extends keyof WorldEvents>(event: K, payload: WorldEvents[K]): void {
     const set = this.listeners.get(event)
     if (!set) return
-    for (const fn of set) {
-      ;(fn as Handler<WorldEvents[K]>)(payload)
+    for (const fn of [...set]) {
+      try {
+        ;(fn as Handler<WorldEvents[K]>)(payload)
+      } catch (err) {
+        console.error(`[eventBus] listener error on "${String(event)}"`, err)
+      }
     }
   }
 }

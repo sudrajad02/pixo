@@ -125,6 +125,8 @@ export class AvatarDisplay {
   private emoteChain: Phaser.Tweens.TweenChain | Phaser.Tweens.Tween | null = null
   private avatarKey: string
   private lastAnim = ''
+  private lastDir = 'down'
+  private lastMoving = false
 
   constructor(
     scene: Phaser.Scene,
@@ -169,6 +171,8 @@ export class AvatarDisplay {
 
   setDirection(dir: string, moving: boolean): void {
     const safeDir = dir === 'up' || dir === 'left' || dir === 'right' ? dir : 'down'
+    this.lastDir = safeDir
+    this.lastMoving = moving
     const animKey = `${this.avatarKey}-${moving ? 'walk' : 'idle'}-${safeDir}`
     if (this.lastAnim !== animKey && this.sprite.anims) {
       this.lastAnim = animKey
@@ -182,14 +186,20 @@ export class AvatarDisplay {
     if (nextKey !== this.avatarKey) {
       this.avatarKey = nextKey
       this.lastAnim = ''
+      if (this.sprite.anims?.isPlaying) {
+        this.sprite.stop()
+      }
       this.sprite.setTexture(this.avatarKey, 0)
+      this.setDirection(this.lastDir, this.lastMoving)
     }
     this.repositionBadges()
   }
 
-  setStatus(status: string, micOn: boolean): void {
+  setStatus(status: string, micOn?: boolean): void {
     this.statusDot.setFillStyle(statusColorHex(status))
-    this.micBadge.setText(micOn ? '' : '🔇')
+    if (micOn !== undefined) {
+      this.micBadge.setText(micOn ? '' : '🔇')
+    }
   }
 
   private repositionBadges(): void {

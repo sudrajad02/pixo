@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { eventBus } from '@/lib/eventBus'
 import { cn, resolveAssetUrl } from '@/lib/utils'
 import { authApi } from '@/modules/auth/authApi'
-import { useAuthStore, type PresenceStatus } from '@/modules/auth/authStore'
+import { useAuthStore, type PresenceStatus, type UserDTO } from '@/modules/auth/authStore'
+import { useWorldStore } from '@/modules/world/worldStore'
 
 const PRESET_AVATARS = [
   { key: 'avatar_alex', label: 'Alex', color: 'Blue' },
@@ -43,14 +44,36 @@ export function ProfileModal({ open, onOpenChange, onProfileSynced }: ProfileMod
 
   useEffect(() => {
     eventBus.emit('input:lock', { locked: open })
-    if (open && user) {
-      setName(user.name)
-      setAvatarKey(user.avatar_key || 'avatar_alex')
-      setStatus(user.status || 'available')
-      setStatusText(user.status_text || '')
+    if (open) {
+      const cur = useAuthStore.getState().user
+      if (cur) {
+        setName(cur.name)
+        setAvatarKey(cur.avatar_key || 'avatar_alex')
+        setStatus(cur.status || 'available')
+        setStatusText(cur.status_text || '')
+      }
     }
     return () => eventBus.emit('input:lock', { locked: false })
-  }, [open, user])
+  }, [open])
+
+  function applyLocalProfileUpdate(updated: UserDTO) {
+    setUser(updated)
+    useWorldStore.getState().updateParticipantProfile(updated.id, {
+      name: updated.name,
+      avatarKey: updated.avatar_key,
+      avatarUrl: updated.avatar_url,
+      status: updated.status,
+      statusText: updated.status_text,
+    })
+    eventBus.emit('player:profile', {
+      userUuid: updated.id,
+      name: updated.name,
+      avatarKey: updated.avatar_key,
+      avatarUrl: updated.avatar_url,
+      status: updated.status,
+      statusText: updated.status_text,
+    })
+  }
 
   async function handleSave(e: FormEvent) {
     e.preventDefault()
@@ -62,8 +85,7 @@ export function ProfileModal({ open, onOpenChange, onProfileSynced }: ProfileMod
         status,
         status_text: statusText.trim(),
       })
-      setUser(updated)
-      eventBus.emit('local:avatar_changed', { avatarKey: updated.avatar_key, name: updated.name })
+      applyLocalProfileUpdate(updated)
       onProfileSynced?.(updated.status, updated.status_text)
       toast.success('Profile updated')
       onOpenChange(false)
@@ -80,7 +102,7 @@ export function ProfileModal({ open, onOpenChange, onProfileSynced }: ProfileMod
     setUploading(true)
     try {
       const updated = await authApi.uploadAvatar(file)
-      setUser(updated)
+      applyLocalProfileUpdate(updated)
       toast.success('Profile photo uploaded')
     } catch {
       toast.error('Upload failed (max 2MB PNG/JPEG/WebP)')

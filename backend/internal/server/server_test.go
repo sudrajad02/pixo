@@ -544,3 +544,253 @@ func TestWhiteboardPersistenceEmbedEditAndFiveTemplates(t *testing.T) {
 		t.Fatalf("expected persisted whiteboard element after map clone, got %d %s", getWb.Code, getWb.Body.String())
 	}
 }
+
+func TestRealtimeAvatarAndProfileSyncWithoutRefresh(t *testing.T) {
+	app, _, _ := setupTestApp(t)
+	h := app.Router
+
+	registerUser := func(name, email string) (string, string) {
+		rec := doJSON(t, h, "POST", "/api/v1/auth/register", "", map[string]string{
+			"name":     name,
+			"email":    email,
+			"password": "StrongPassword123!",
+		})
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("register %s failed: %d %s", email, rec.Code, rec.Body.String())
+		}
+		var resp struct {
+			Data struct {
+				AccessToken string `json:"access_token"`
+				User        struct {
+					ID string `json:"id"`
+				} `json:"user"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+			t.Fatalf("unmarshal register %s: %v", email, err)
+		}
+		return resp.Data.AccessToken, resp.Data.User.ID
+	}
+
+	tokenA, userAUUID := registerUser("Anggi", "anggi@pixo.test")
+	tokenB, _ := registerUser("GML", "gml@pixo.test")
+	tokenC, _ := registerUser("LateJoiner", "late@pixo.test")
+
+	tplRec := doJSON(t, h, "GET", "/api/v1/maps/templates", tokenA, nil)
+	var tplResp struct {
+		Data []struct {
+			ID string `json:"id"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(tplRec.Body.Bytes(), &tplResp)
+
+	spRec := doJSON(t, h, "POST", "/api/v1/spaces", tokenA, map[string]any{
+		"name":     "Avatar Sync Room",
+		"map_uuid": tplResp.Data[0].ID,
+	})
+	if spRec.Code != http.StatusCreated {
+		t.Fatalf("create space failed: %d %s", spRec.Code, spRec.Body.String())
+	}
+	var spResp struct {
+		Data struct {
+			Slug       string `json:"slug"`
+			InviteCode string `json:"invite_code"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(spRec.Body.Bytes(), &spResp)
+
+	for _, tok := range []string{tokenB, tokenC} {
+		jr := doJSON(t, h, "POST", "/api/v1/spaces/join-by-code", tok, map[string]string{
+			"invite_code": spResp.Data.InviteCode,
+		})
+		if jr.Code != http.StatusOK {
+			t.Fatalf("join space failed: %d %s", jr.Code, jr.Body.String())
+		}
+	}
+
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+	wsBase := "ws" + strings.TrimPrefix(srv.URL, "http")
+
+	dialUser := func(ctx context.Context, tok string) *websocket.Conn {
+		tr := doJSON(t, h, "POST", "/api/v1/auth/ws-ticket", tok, nil)
+		if tr.Code != http.StatusOK {
+			t.Fatalf("ws-ticket failed: %d %s", tr.Code, tr.Body.String())
+		}
+		var resp struct {
+			Data struct {
+				Ticket string `json:"ticket"`
+			} `json:"data"`
+		}
+		_ = json.Unmarshal(tr.Body.Bytes(), &resp)
+		conn, _, err := websocket.Dial(ctx, wsBase+"/ws/spaces/"+spResp.Data.Slug+"?ticket="+resp.Data.Ticket, nil)
+		if err != nil {
+			t.Fatalf("ws dial failed: %v", err)
+		}
+		return conn
+	}
+
+	waitForEvent := func(ctx context.Context, conn *websocket.Conn, wantType string, check func(json.RawMessage) bool) json.RawMessage {
+		deadline := time.Now().Add(4 * time.Second)
+		for time.Now().Before(deadline) {
+			readCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+			_, data, err := conn.Read(readCtx)
+			cancel()
+			if err != nil {
+				t.Fatalf("ws read waiting for %s: %v", wantType, err)
+			}
+			var env struct {
+				Type    string          `json:"type"`
+				Payload json.RawMessage `json:"payload"`
+			}
+			if err := json.Unmarshal(data, &env); err == nil && env.Type == wantType {
+				if check == nil || check(env.Payload) {
+					return env.Payload
+				}
+			}
+		}
+		t.Fatalf("timed out waiting for WS event %s", wantType)
+		return nil
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	connA := dialUser(ctx, tokenA)
+	defer connA.CloseNow()
+	waitForEvent(ctx, connA, "room_state", nil)
+
+	connB := dialUser(ctx, tokenB)
+	defer connB.CloseNow()
+	waitForEvent(ctx, connB, "room_state", nil)
+
+	// 1. User A updates 2D sprite avatar, display name, and status while inside the room
+	patchRec := doJSON(t, h, "PATCH", "/api/v1/users/me", tokenA, map[string]any{
+		"name":        "Anggi Updated",
+		"avatar_key":  "avatar_kai",
+		"status":      "busy",
+		"status_text": "Coding live",
+	})
+	if patchRec.Code != http.StatusOK {
+		t.Fatalf("PATCH /api/v1/users/me failed: %d %s", patchRec.Code, patchRec.Body.String())
+	}
+
+	// Both User B (remote) and User A (self) must receive player_profile_update immediately
+	checkProfile := func(raw json.RawMessage) bool {
+		var p struct {
+			UserUUID   string `json:"userUuid"`
+			Name       string `json:"name"`
+			AvatarKey  string `json:"avatarKey"`
+			Status     string `json:"status"`
+			StatusText string `json:"statusText"`
+		}
+		return json.Unmarshal(raw, &p) == nil &&
+			p.UserUUID == userAUUID &&
+			p.Name == "Anggi Updated" &&
+			p.AvatarKey == "avatar_kai" &&
+			p.Status == "busy" &&
+			p.StatusText == "Coding live"
+	}
+	waitForEvent(ctx, connB, "player_profile_update", checkProfile)
+	waitForEvent(ctx, connA, "player_profile_update", checkProfile)
+
+	// 2. User A uploads a profile photo -> must broadcast player_profile_update with cache-busted avatarUrl
+	var mpBody bytes.Buffer
+	mw := multipart.NewWriter(&mpBody)
+	part, _ := mw.CreateFormFile("avatar", "me.png")
+	_, _ = part.Write([]byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D})
+	_ = mw.Close()
+
+	upReq := httptest.NewRequest("POST", "/api/v1/users/me/avatar", &mpBody)
+	upReq.Header.Set("Content-Type", mw.FormDataContentType())
+	upReq.Header.Set("Authorization", "Bearer "+tokenA)
+	upRec := httptest.NewRecorder()
+	h.ServeHTTP(upRec, upReq)
+	if upRec.Code != http.StatusOK {
+		t.Fatalf("POST /api/v1/users/me/avatar failed: %d %s", upRec.Code, upRec.Body.String())
+	}
+
+	waitForEvent(ctx, connB, "player_profile_update", func(raw json.RawMessage) bool {
+		var p struct {
+			UserUUID  string `json:"userUuid"`
+			AvatarURL string `json:"avatarUrl"`
+		}
+		return json.Unmarshal(raw, &p) == nil &&
+			p.UserUUID == userAUUID &&
+			strings.Contains(p.AvatarURL, "/uploads/avatars/") &&
+			strings.Contains(p.AvatarURL, "?v=")
+	})
+
+	// 3. User C joins afterwards -> room_state must already reflect User A's updated avatar & name
+	connC := dialUser(ctx, tokenC)
+	defer connC.CloseNow()
+	snapRaw := waitForEvent(ctx, connC, "room_state", nil)
+	if !strings.Contains(string(snapRaw), `"avatarKey":"avatar_kai"`) || !strings.Contains(string(snapRaw), `"name":"Anggi Updated"`) {
+		t.Fatalf("expected late joiner room_state to have updated avatar/name, got %s", string(snapRaw))
+	}
+}
+
+func TestJoinByCodeByInviteCodeOnly(t *testing.T) {
+	app, _, _ := setupTestApp(t)
+	h := app.Router
+
+	regOwner := doJSON(t, h, "POST", "/api/v1/auth/register", "", map[string]string{
+		"name":     "Owner",
+		"email":    "invite-owner@pixo.test",
+		"password": "StrongPassword123!",
+	})
+	var ownerResp struct {
+		Data struct {
+			AccessToken string `json:"access_token"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(regOwner.Body.Bytes(), &ownerResp)
+
+	regGuest := doJSON(t, h, "POST", "/api/v1/auth/register", "", map[string]string{
+		"name":     "Guest",
+		"email":    "invite-guest@pixo.test",
+		"password": "StrongPassword123!",
+	})
+	var guestResp struct {
+		Data struct {
+			AccessToken string `json:"access_token"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(regGuest.Body.Bytes(), &guestResp)
+
+	tplRec := doJSON(t, h, "GET", "/api/v1/maps/templates", ownerResp.Data.AccessToken, nil)
+	var tplResp struct {
+		Data []struct {
+			ID string `json:"id"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(tplRec.Body.Bytes(), &tplResp)
+
+	spRec := doJSON(t, h, "POST", "/api/v1/spaces", ownerResp.Data.AccessToken, map[string]any{
+		"name":     "Room Test 3",
+		"map_uuid": tplResp.Data[0].ID,
+	})
+	var spResp struct {
+		Data struct {
+			Slug       string `json:"slug"`
+			InviteCode string `json:"invite_code"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(spRec.Body.Bytes(), &spResp)
+
+	for _, in := range []string{spResp.Data.InviteCode, strings.ToLower(spResp.Data.InviteCode)} {
+		rec := doJSON(t, h, "POST", "/api/v1/spaces/join-by-code", guestResp.Data.AccessToken, map[string]string{
+			"invite_code": in,
+		})
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), spResp.Data.Slug) {
+			t.Fatalf("expected join-by-code with %q to succeed, got %d: %s", in, rec.Code, rec.Body.String())
+		}
+	}
+
+	badRec := doJSON(t, h, "POST", "/api/v1/spaces/join-by-code", guestResp.Data.AccessToken, map[string]string{
+		"invite_code": "INVALID1",
+	})
+	if badRec.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for invalid invite code, got %d: %s", badRec.Code, badRec.Body.String())
+	}
+}

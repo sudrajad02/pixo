@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPixoGame } from '@/game/config'
+import type { WorldScene } from '@/game/scenes/WorldScene'
 import { eventBus } from '@/lib/eventBus'
 import type { PixoWSClient } from '@/lib/ws'
 import { useAuthStore } from '@/modules/auth/authStore'
@@ -62,6 +63,8 @@ export function WorldCanvas({ mapDetail, wsClient }: WorldCanvasProps) {
       unsubNearby()
       unsubInteract()
       unsubZoom()
+      const worldScene = game.scene?.getScene('WorldScene') as WorldScene | null
+      worldScene?.cleanup()
       game.destroy(true)
     }
     // Re-create canvas only when the underlying map ID changes

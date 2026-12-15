@@ -51,6 +51,16 @@ interface WorldState {
   removeParticipant: (userUuid: string) => void
   updateParticipantPosZone: (userUuid: string, x: number, y: number, zoneId: string) => void
   updateParticipantStatus: (userUuid: string, status: string, statusText: string, micOn: boolean, camOn: boolean) => void
+  updateParticipantProfile: (
+    userUuid: string,
+    profile: {
+      name?: string
+      avatarKey?: string
+      avatarUrl?: string
+      status?: string
+      statusText?: string
+    },
+  ) => void
   setProximityPeers: (peerUuids: string[], activeZoneId: string) => void
   setSpeakingUuids: (uuids: string[]) => void
   setActiveZone: (zoneId: string, zoneName: string) => void
@@ -180,6 +190,25 @@ export const useWorldStore = create<WorldState>((set) => ({
         participants: {
           ...state.participants,
           [userUuid]: { ...existing, status, statusText, micOn, camOn },
+        },
+      }
+    }),
+
+  updateParticipantProfile: (userUuid, profile) =>
+    set((state) => {
+      const existing = state.participants[userUuid]
+      if (!existing) return state
+      return {
+        participants: {
+          ...state.participants,
+          [userUuid]: {
+            ...existing,
+            ...(profile.name !== undefined ? { name: profile.name } : {}),
+            ...(profile.avatarKey !== undefined ? { avatarKey: profile.avatarKey } : {}),
+            ...(profile.avatarUrl !== undefined ? { avatarUrl: profile.avatarUrl } : {}),
+            ...(profile.status !== undefined ? { status: profile.status } : {}),
+            ...(profile.statusText !== undefined ? { statusText: profile.statusText } : {}),
+          },
         },
       }
     }),

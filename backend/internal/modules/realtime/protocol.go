@@ -92,6 +92,15 @@ type PlayerStatusUpdatePayload struct {
 	CamOn      bool   `json:"camOn"`
 }
 
+type PlayerProfileUpdatePayload struct {
+	UserUUID   string `json:"userUuid"`
+	Name       string `json:"name"`
+	AvatarKey  string `json:"avatarKey"`
+	AvatarURL  string `json:"avatarUrl"`
+	Status     string `json:"status"`
+	StatusText string `json:"statusText"`
+}
+
 type ProximityUpdatePayload struct {
 	PeerUUIDs    []string `json:"peerUuids"`
 	ActiveZoneID string   `json:"activeZoneId"`

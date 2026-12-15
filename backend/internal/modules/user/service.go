@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"pixo/backend/internal/platform/storage"
 )
@@ -16,13 +17,23 @@ var (
 	ErrInvalidAvatarKey = errors.New("invalid avatar key")
 )
 
+// ProfileNotifier decouples user service from realtime.Hub to avoid package cycles.
+type ProfileNotifier interface {
+	BroadcastUserProfile(userUUID, name, avatarKey, avatarURL, status, statusText string)
+}
+
 type Service struct {
-	repo    *Repository
-	storage storage.StorageProvider
+	repo     *Repository
+	storage  storage.StorageProvider
+	notifier ProfileNotifier
 }
 
 func NewService(repo *Repository, store storage.StorageProvider) *Service {
 	return &Service{repo: repo, storage: store}
+}
+
+func (s *Service) SetProfileNotifier(n ProfileNotifier) {
+	s.notifier = n
 }
 
 func (s *Service) GetMe(ctx context.Context, userID uint64) (UserDTO, error) {
@@ -63,7 +74,11 @@ func (s *Service) UpdateProfile(ctx context.Context, userID uint64, req UpdatePr
 	if err := s.repo.Save(ctx, u); err != nil {
 		return UserDTO{}, err
 	}
-	return ToDTO(u), nil
+	dto := ToDTO(u)
+	if s.notifier != nil {
+		s.notifier.BroadcastUserProfile(dto.ID, dto.Name, dto.AvatarKey, dto.AvatarURL, dto.Status, dto.StatusText)
+	}
+	return dto, nil
 }
 
 func (s *Service) UploadAvatar(ctx context.Context, userID uint64, data []byte) (UserDTO, error) {
@@ -82,9 +97,13 @@ func (s *Service) UploadAvatar(ctx context.Context, userID uint64, data []byte) 
 		return UserDTO{}, err
 	}
 
-	u.AvatarURL = url
+	u.AvatarURL = fmt.Sprintf("%s?v=%d", url, time.Now().UnixMilli())
 	if err := s.repo.Save(ctx, u); err != nil {
 		return UserDTO{}, err
 	}
-	return ToDTO(u), nil
+	dto := ToDTO(u)
+	if s.notifier != nil {
+		s.notifier.BroadcastUserProfile(dto.ID, dto.Name, dto.AvatarKey, dto.AvatarURL, dto.Status, dto.StatusText)
+	}
+	return dto, nil
 }

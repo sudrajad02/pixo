@@ -76,6 +76,7 @@ func NewApp(cfg config.Config, db *gorm.DB, store storage.StorageProvider, logge
 	chatSvc := chat.NewService(chatRepo, spaceRepo)
 	hub := realtime.NewHub(chatSvc, logger)
 	spaceSvc.SetRoomNotifier(hub)
+	userSvc.SetProfileNotifier(hub)
 	mediaSvc := media.NewService(lkSvc, spaceSvc, userRepo)
 
 	// Handlers

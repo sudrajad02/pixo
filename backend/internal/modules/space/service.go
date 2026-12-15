@@ -160,6 +160,7 @@ func (s *Service) JoinByCode(ctx context.Context, userID uint64, inviteCode stri
 	if err != nil {
 		return SpaceDTO{}, ErrInvalidInvite
 	}
+
 	role := RoleMember
 	if sp.OwnerID == userID {
 		role = RoleOwner

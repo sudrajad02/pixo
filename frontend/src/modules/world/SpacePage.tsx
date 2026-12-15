@@ -92,14 +92,20 @@ export function SpacePage() {
     [wsClient, user],
   )
 
+  const spaceSlug = space?.slug
+  const spaceObjectsRef = useRef<MapObjectDTO[]>([])
   useEffect(() => {
-    if (!joined || !space) return
+    spaceObjectsRef.current = space?.map_detail.objects || []
+  }, [space])
 
-    const client = new PixoWSClient(space.slug)
+  useEffect(() => {
+    if (!joined || !spaceSlug) return
+
+    const client = new PixoWSClient(spaceSlug)
     setWsClient(client)
 
     void spaceApi
-      .listMessages(space.slug, 50)
+      .listMessages(spaceSlug, 50)
       .then((msgs) => useWorldStore.getState().setGlobalHistory(msgs))
       .catch(() => {})
 
@@ -122,7 +128,7 @@ export function SpacePage() {
       switch (env.type) {
         case 'room_state': {
           const p = env.payload as { selfUuid: string; players: RemotePlayerState[] }
-          const objs = space.map_detail.objects || []
+          const objs = spaceObjectsRef.current
           store.setRoomSnapshot(p.selfUuid, p.players, objs)
           eventBus.emit('room:snapshot', {
             selfUuid: p.selfUuid,
@@ -163,6 +169,36 @@ export function SpacePage() {
           }
           store.updateParticipantStatus(p.userUuid, p.status, p.statusText, p.micOn, p.camOn)
           eventBus.emit('player:status', p)
+          break
+        }
+        case 'player_profile_update': {
+          const p = env.payload as {
+            userUuid: string
+            name: string
+            avatarKey: string
+            avatarUrl: string
+            status: string
+            statusText: string
+          }
+          store.updateParticipantProfile(p.userUuid, {
+            name: p.name,
+            avatarKey: p.avatarKey,
+            avatarUrl: p.avatarUrl,
+            status: p.status,
+            statusText: p.statusText,
+          })
+          const authState = useAuthStore.getState()
+          if (authState.user && authState.user.id === p.userUuid) {
+            authState.setUser({
+              ...authState.user,
+              name: p.name,
+              avatar_key: p.avatarKey,
+              avatar_url: p.avatarUrl,
+              status: (p.status as 'available' | 'busy' | 'away') || authState.user.status,
+              status_text: p.statusText,
+            })
+          }
+          eventBus.emit('player:profile', p)
           break
         }
         case 'proximity_update': {
@@ -240,7 +276,7 @@ export function SpacePage() {
       client.disconnect()
       setWsClient(null)
     }
-  }, [joined, space])
+  }, [joined, spaceSlug])
 
   // Global in-world keyboard shortcuts (disabled while typing in inputs or modal dialogs)
   useEffect(() => {
@@ -390,7 +426,6 @@ export function SpacePage() {
 
       <HUDToolbar
         spaceName={space.name}
-        spaceSlug={space.slug}
         inviteCode={space.invite_code}
         isOwner={space.is_owner}
         onToggleMedia={handleToggleMedia}

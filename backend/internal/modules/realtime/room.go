@@ -35,13 +35,14 @@ type Room struct {
 	peersCache map[string][]string
 	peerSets   map[string]map[string]bool
 
-	register   chan *Client
-	unregister chan *Client
-	inbound    chan inboundEvent
-	broadcast  chan []byte
-	countReq   chan chan int
-	stopCh     chan struct{}
-	doneCh     chan struct{}
+	register      chan *Client
+	unregister    chan *Client
+	inbound       chan inboundEvent
+	broadcast     chan []byte
+	profileUpdate chan PlayerProfileUpdatePayload
+	countReq      chan chan int
+	stopCh        chan struct{}
+	doneCh        chan struct{}
 }
 
 func newRoom(
@@ -67,13 +68,14 @@ func newRoom(
 		players:    make(map[string]*PlayerState),
 		peersCache: make(map[string][]string),
 		peerSets:   make(map[string]map[string]bool),
-		register:   make(chan *Client, 32),
-		unregister: make(chan *Client, 32),
-		inbound:    make(chan inboundEvent, 256),
-		broadcast:  make(chan []byte, 64),
-		countReq:   make(chan chan int, 16),
-		stopCh:     make(chan struct{}),
-		doneCh:     make(chan struct{}),
+		register:      make(chan *Client, 32),
+		unregister:    make(chan *Client, 32),
+		inbound:       make(chan inboundEvent, 256),
+		broadcast:     make(chan []byte, 64),
+		profileUpdate: make(chan PlayerProfileUpdatePayload, 64),
+		countReq:      make(chan chan int, 16),
+		stopCh:        make(chan struct{}),
+		doneCh:        make(chan struct{}),
 	}
 	r.mapVer.Store(int64(mapVersion))
 	return r
@@ -105,6 +107,9 @@ func (r *Room) run() {
 
 		case msg := <-r.broadcast:
 			r.broadcastBytes(msg)
+
+		case upd := <-r.profileUpdate:
+			r.handleProfileUpdate(upd)
 
 		case ch := <-r.countReq:
 			ch <- len(r.clients)
@@ -389,6 +394,44 @@ func (r *Room) broadcastMapObjects(version int, objects []mapdata.MapObjectDTO) 
 	select {
 	case r.broadcast <- pkt:
 	case <-r.stopCh:
+	case <-r.doneCh:
+	}
+}
+
+func (r *Room) broadcastUserProfile(upd PlayerProfileUpdatePayload) {
+	select {
+	case r.profileUpdate <- upd:
+	case <-r.stopCh:
+	case <-r.doneCh:
+	}
+}
+
+func (r *Room) handleProfileUpdate(upd PlayerProfileUpdatePayload) {
+	p, ok := r.players[upd.UserUUID]
+	if !ok {
+		return
+	}
+	if upd.Name != "" {
+		p.Name = upd.Name
+	}
+	if upd.AvatarKey != "" {
+		p.AvatarKey = upd.AvatarKey
+	}
+	p.AvatarURL = upd.AvatarURL
+	if upd.Status != "" {
+		p.Status = upd.Status
+	}
+	p.StatusText = upd.StatusText
+
+	if pkt, err := encodeEnvelope("player_profile_update", PlayerProfileUpdatePayload{
+		UserUUID:   p.UserUUID,
+		Name:       p.Name,
+		AvatarKey:  p.AvatarKey,
+		AvatarURL:  p.AvatarURL,
+		Status:     p.Status,
+		StatusText: p.StatusText,
+	}); err == nil {
+		r.broadcastBytes(pkt)
 	}
 }
 
